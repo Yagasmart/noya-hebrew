@@ -1,5 +1,5 @@
 // Keeps a copy of the app on the phone so it opens with no internet.
-const CACHE = 'gali-hebrew-2';
+const CACHE = 'gali-hebrew-3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

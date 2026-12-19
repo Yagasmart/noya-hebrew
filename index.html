@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gali's Hebrew adventure</title>
-<meta name="claude:search" content="A playful Hebrew tutor for children who start from zero, built around a trip to Israel. A child travels through 33 stops, from the Hebrew letters to the airport, the beach, the market and the desert, and at each stop learns words with picture cards and audio, then plays quiz, listening, sign-reading, memory and spelling games to earn a passport stamp. It also has a sentence builder, a number game with market prices and four tap-to-translate stories with Gali the camel. Bright cartoon phone layout with big buttons; a kids' Hebrew learning app and alef-bet trainer.">
+<title>Noya's Hebrew adventure</title>
+<meta name="claude:search" content="A playful Hebrew tutor for children who start from zero, built around a trip to Israel. A child travels through 33 stops, from the Hebrew letters to the airport, the beach, the market and the desert, and at each stop learns words with picture cards and audio, then plays quiz, listening, sign-reading, memory and spelling games to earn a passport stamp. It also has a sentence builder, a number game with market prices and four tap-to-translate stories with Noya the camel. Bright cartoon phone layout with big buttons; a kids' Hebrew learning app and alef-bet trainer.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gali Hebrew">
+<meta name="apple-mobile-web-app-title" content="Noya Hebrew">
 <meta name="theme-color" content="#D9F2F5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -556,7 +556,7 @@ const SETS = [
 ]},
 { name:'Talking to people', pic:'🤝', list:[
   B('What is your name? (to a girl)', 'מַה:ma שְּׁמֵךְ:shmech', 'To a boy you say ma shimcha.'),
-  B('My name is Gali.', "קוֹרְאִים:kor'im לִי:li גַּלִּי:Gali", 'It really means "they call me Gali". Say your own name instead.'),
+  B('My name is Noya.', "קוֹרְאִים:kor'im לִי:li נוֹיָה:Noya", 'It really means "they call me Noya". Say your own name instead.'),
   B("I don't understand. (a girl says)", 'אֲנִי:ani לֹא:lo מְבִינָה:mevina', 'A very useful sentence. A boy says mevin.'),
   B('Thank you very much.', 'תּוֹדָה:toda רַבָּה:raba', 'Raba means "a lot".'),
   B('I have a little sister.', 'יֵשׁ:yesh לִי:li אָחוֹת:achot קְטַנָּה:ktana', 'Sister is a girl word, so small is ktana, not katan.'),
@@ -565,24 +565,24 @@ const SETS = [
 ];
 
 const STORIES = [
-{ name:'Gali and the cake', pic:'🍰', pages:[
-  { scene:'🐫', en:'Hello! I am Gali.', w:[['שָׁלוֹם!','shalom','hello'],['אֲנִי','ani','I'],['גַּלִּי.','Gali','Gali']] },
-  { scene:'🌵 🐫 ☀️', en:'I am a small camel.', w:[['אֲנִי','ani','I'],['גָּמָל','gamal','camel'],['קָטָן.','katan','small']] },
+{ name:'Noya and the cake', pic:'🍰', pages:[
+  { scene:'🐫', en:'Hello! I am Noya.', w:[['שָׁלוֹם!','shalom','hello'],['אֲנִי','ani','I'],['נוֹיָה.','Noya','Noya']] },
+  { scene:'🌵 🐫 ☀️', en:'I am a small camel.', w:[['אֲנִי','ani','I'],['גְּמַלָּה','gmala','camel (a girl)'],['קְטַנָּה.','ktana','small']] },
   { scene:'🐫 🐱', en:'I have a friend. He is a cat.', w:[['יֵשׁ','yesh','there is'],['לִי','li','to me'],['חָבֵר.','chaver','friend'],['הוּא','hu','he'],['חָתוּל.','chatul','cat']] },
   { scene:'🐫 🍰 🐱', en:'We are eating cake.', w:[['אֲנַחְנוּ','anachnu','we'],['אוֹכְלִים','ochlim','are eating'],['עוּגָה.','uga','cake']] },
   { scene:'😋 🍰', en:'The cake is tasty! Thank you!', w:[['הָעוּגָה','ha-uga','the cake'],['טְעִימָה!',"te'ima",'tasty'],['תּוֹדָה!','toda','thank you']] },
   { scene:'🌙 ⭐ 🐫 🐱', night:true, en:'Good night, friends!', w:[['לַיְלָה','layla','night'],['טוֹב,','tov','good'],['חֲבֵרִים!','chaverim','friends']] },
 ]},
-{ name:'Gali at the beach', pic:'🌊', pages:[
+{ name:'Noya at the beach', pic:'🌊', pages:[
   { scene:'☀️ 🥵', en:'Today it is very hot.', w:[['הַיּוֹם','hayom','today'],['חַם','cham','hot'],['מְאֹד.',"me'od",'very']] },
-  { scene:'🐫 🏖️', en:'Gali goes to the sea.', w:[['גַּלִּי','Gali','Gali'],['הוֹלֵךְ','holech','goes'],['לַיָּם.','la-yam','to the sea']] },
+  { scene:'🐫 🏖️', en:'Noya goes to the sea.', w:[['נוֹיָה','Noya','Noya'],['הוֹלֶכֶת','holechet','goes'],['לַיָּם.','la-yam','to the sea']] },
   { scene:'🌊 💧', en:'The water is blue and cold.', w:[['הַמַּיִם','ha-mayim','the water'],['כְּחֻלִּים','kchulim','blue'],['וְקָרִים.','ve-karim','and cold']] },
-  { scene:'🐫 👀 🐟', en:'Gali sees a small fish.', w:[['גַּלִּי','Gali','Gali'],['רוֹאֶה',"ro'e",'sees'],['דָּג','dag','fish'],['קָטָן.','katan','small']] },
+  { scene:'🐫 👀 🐟', en:'Noya sees a small fish.', w:[['נוֹיָה','Noya','Noya'],['רוֹאָה',"ro'a",'sees'],['דָּג','dag','fish'],['קָטָן.','katan','small']] },
   { scene:'🐟 💬', en:'The fish says: Hello!', w:[['הַדָּג','ha-dag','the fish'],['אוֹמֵר:','omer','says'],['שָׁלוֹם!','shalom','hello']] },
   { scene:'🐫 🌊 🥳', en:'What fun at the sea!', w:[['אֵיזֶה','eize','what a'],['כֵּיף','keif','fun'],['בַּיָּם!','ba-yam','at the sea']] },
 ]},
-{ name:'Gali at the shuk', pic:'🧺', pages:[
-  { scene:'🐫 🐱 🧺', en:'Gali and the cat are at the market.', w:[['גַּלִּי','Gali','Gali'],['וְהֶחָתוּל','ve-he-chatul','and the cat'],['בַּשּׁוּק.','ba-shuk','at the market']] },
+{ name:'Noya at the shuk', pic:'🧺', pages:[
+  { scene:'🐫 🐱 🧺', en:'Noya and the cat are at the market.', w:[['נוֹיָה','Noya','Noya'],['וְהֶחָתוּל','ve-he-chatul','and the cat'],['בַּשּׁוּק.','ba-shuk','at the market']] },
   { scene:'🍊 🍉 🍊', en:'There are oranges and watermelons here.', w:[['יֵשׁ','yesh','there are'],['פֹּה','po','here'],['תַּפּוּזִים','tapuzim','oranges'],['וַאֲבַטִּיחִים.','va-avatichim','and watermelons']] },
   { scene:'🐫 🤔 🧃', en:'How much is it?', w:[['כַּמָּה','kama','how much'],['זֶה','ze','this'],['עוֹלֶה?','ole','costs']] },
   { scene:'🪙 🪙 🪙 🪙 🪙', en:'Five shekels.', w:[['חֲמִשָּׁה','chamisha','five (for boy words)'],['שְׁקָלִים.','shkalim','shekels']] },
@@ -590,11 +590,11 @@ const STORIES = [
   { scene:'🐫 🐱 👋', en:'Thank you very much, and see you later!', w:[['תּוֹדָה','toda','thank you'],['רַבָּה','raba','very much'],['וּלְהִתְרָאוֹת!','u-lehitraot','and see you later']] },
 ]},
 { name:'A night in the desert', pic:'🌙', pages:[
-  { scene:'🌵 🐫 🌙', night:true, en:'Gali is in the desert at night.', w:[['גַּלִּי','Gali','Gali'],['בַּמִּדְבָּר','ba-midbar','in the desert'],['בַּלַּיְלָה.','ba-layla','at night']] },
+  { scene:'🌵 🐫 🌙', night:true, en:'Noya is in the desert at night.', w:[['נוֹיָה','Noya','Noya'],['בַּמִּדְבָּר','ba-midbar','in the desert'],['בַּלַּיְלָה.','ba-layla','at night']] },
   { scene:'🌕', night:true, en:'The moon is big and beautiful.', w:[['הַיָּרֵחַ','ha-yareach','the moon'],['גָּדוֹל','gadol','big'],['וְיָפֶה.','ve-yafe','and beautiful']] },
   { scene:'⭐ ✨ ⭐ ✨ ⭐', night:true, en:'There are a lot of stars.', w:[['יֵשׁ','yesh','there are'],['הַרְבֵּה','harbe','a lot of'],['כּוֹכָבִים.','kochavim','stars']] },
-  { scene:'🐫 🥱', night:true, en:'Gali is a little tired.', w:[['גַּלִּי','Gali','Gali'],['קְצָת','ktsat','a little'],['עָיֵף.','ayef','tired (a boy)']] },
-  { scene:'🐫 💧 🌴', night:true, en:'He drinks water and eats a date.', w:[['הוּא','hu','he'],['שׁוֹתֶה','shote','drinks'],['מַיִם','mayim','water'],['וְאוֹכֵל','ve-ochel','and eats'],['תָּמָר.','tamar','a date']] },
+  { scene:'🐫 🥱', night:true, en:'Noya is a little tired.', w:[['נוֹיָה','Noya','Noya'],['קְצָת','ktsat','a little'],['עֲיֵפָה.','ayefa','tired (a girl)']] },
+  { scene:'🐫 💧 🌴', night:true, en:'She drinks water and eats a date.', w:[['הִיא','hi','she'],['שׁוֹתָה','shota','drinks'],['מַיִם','mayim','water'],['וְאוֹכֶלֶת','ve-ochelet','and eats'],['תָּמָר.','tamar','a date']] },
   { scene:'😴 🐫 ⭐', night:true, en:'Good night, Israel!', w:[['לַיְלָה','layla','night'],['טוֹב,','tov','good'],['יִשְׂרָאֵל!',"Yisra'el",'Israel']] },
 ]},
 ];
@@ -678,7 +678,7 @@ function say(text){
 try{ speechSynthesis.addEventListener('voiceschanged', checkVoices); setTimeout(checkVoices, 1200); }catch(e){}
 
 /* ================= Views ================= */
-const GALI = `<svg viewBox="0 0 120 104" role="img" aria-label="Gali the camel">
+const GALI = `<svg viewBox="0 0 120 104" role="img" aria-label="Noya the camel">
   <g stroke="#17324D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <path d="M26 62 q-10 4 -12 14" fill="none"/>
     <rect x="36" y="70" width="9" height="26" rx="4" fill="#D99A3F"/><rect x="72" y="70" width="9" height="26" rx="4" fill="#D99A3F"/>
@@ -713,18 +713,18 @@ function viewHome(){
         ${stamped(t) ? '<span class="stamp" aria-label="Stamped">✓</span>' : ''}</button>`).join('')}</div>`).join('');
   const setsDone = SETS.filter((s, i) => S.sets[i]).length, storiesDone = STORIES.filter((s, i) => S.stories[i]).length;
   return `
-  <div class="top"><h1>Gali's Hebrew adventure</h1><span class="stars" aria-label="${S.stars} stars">⭐ ${S.stars}</span></div>
+  <div class="top"><h1>Noya's Hebrew adventure</h1><span class="stars" aria-label="${S.stars} stars">⭐ ${S.stars}</span></div>
   <div class="card hello">${GALI}
     <div><div class="he">שָׁלוֹם!</div>
-      <div><span class="tr">shalom</span> means hello. I'm Gali. Come with me on a trip around Israel.</div></div>
+      <div><span class="tr">shalom</span> means hello. I'm Noya. Come with me on a trip around Israel.</div></div>
   </div>
-  ${next ? `<button class="btn go" data-a="stop" data-id="${next.id}">Next stop: ${next.name} →</button>` : `<div class="note"><b>Every stop is stamped.</b> Kol hakavod! Keep playing Gali's mix to stay sharp.</div>`}
+  ${next ? `<button class="btn go" data-a="stop" data-id="${next.id}">Next stop: ${next.name} →</button>` : `<div class="note"><b>Every stop is stamped.</b> Kol hakavod! Keep playing Noya's mix to stay sharp.</div>`}
   <div class="card passport"><b>Passport: ${stamps} of ${TOPICS.length} stamps</b>${bar(stamps / TOPICS.length)}
     <small class="soft">Finish every game at a stop to get its stamp.</small></div>
   ${voiceMissing ? `<div class="note">This device has no Hebrew voice, so the speaker buttons stay quiet. Read the red line under each word to know how it sounds.</div>` : ''}
   <div class="chapter"><h2>Play any time</h2><small>Games that use everything you have learned</small></div>
   <div class="grid">
-    <button class="tile c1" data-a="mix"><span class="pic">🎲</span><span><b>Gali's mix</b><small>10 surprise questions</small></span></button>
+    <button class="tile c1" data-a="mix"><span class="pic">🎲</span><span><b>Noya's mix</b><small>10 surprise questions</small></span></button>
     <button class="tile c6" data-a="price"><span class="pic">🪙</span><span><b>Shuk prices</b><small>Numbers up to 100</small></span></button>
     <button class="tile c2" data-a="sets"><span class="pic">🧩</span><span><b>Build a sentence</b><small>${setsDone} of ${SETS.length} sets done</small></span></button>
     <button class="tile c4" data-a="stories"><span class="pic">📖</span><span><b>Story time</b><small>${storiesDone} of ${STORIES.length} stories read</small></span></button>
@@ -876,7 +876,7 @@ function viewBuild(){
 
 function viewStories(){
   return `${header('Story time')}
-  <p>Read with Gali. Tap any word to hear it and see what it means.</p>
+  <p>Read with Noya. Tap any word to hear it and see what it means.</p>
   <div class="grid">${STORIES.map((s, i) => `<button class="tile wide ${S.stories[i] ? 'c2' : ''}" data-a="story" data-n="${i}">
     <span class="pic">${s.pic}</span><span class="grow"><b>${s.name}</b><small>${s.pages.length} pages</small></span><span class="tick">${S.stories[i] ? '✅' : ''}</span></button>`).join('')}</div>`;
 }
@@ -945,7 +945,7 @@ const ACT = {
     const seen = TOPICS.filter(t => (S.done[t.id] || {}).cards);
     const pool = (seen.length >= 2 ? seen : TOPICS.slice(0, 3)).flatMap(t => t.items.map(gw));
     const modes = ['quiz', 'listen', 'read'];
-    startQ("Gali's mix", 'mix', null, pick(pool, 10).map((it, k) => question(modes[k % 3], it, pool)));
+    startQ("Noya's mix", 'mix', null, pick(pool, 10).map((it, k) => question(modes[k % 3], it, pool)));
   },
   price(){
     const list = [];
