@@ -1,0 +1,14 @@
+{
+  "name": "Gali's Hebrew adventure",
+  "short_name": "Gali Hebrew",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#D9F2F5",
+  "theme_color": "#D9F2F5",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

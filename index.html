@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gali's Hebrew adventure</title>
+<meta name="claude:search" content="A playful Hebrew tutor for children who start from zero, built around a trip to Israel. A child travels through 33 stops, from the Hebrew letters to the airport, the beach, the market and the desert, and at each stop learns words with picture cards and audio, then plays quiz, listening, sign-reading, memory and spelling games to earn a passport stamp. It also has a sentence builder, a number game with market prices and four tap-to-translate stories with Gali the camel. Bright cartoon phone layout with big buttons; a kids' Hebrew learning app and alef-bet trainer.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gali Hebrew">
+<meta name="theme-color" content="#D9F2F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Layout idea: one phone-width column, a sunny desert-sky world; chunky tiles with a hard "sticker" shadow, big tap targets.
+   Single theme by choice. No web fonts or other downloads, so the page works with no connection. */
+:root{
+  color-scheme: light;
+  --sky:#D9F2F5;      /* page background */
+  --paper:#FFFFFF;    /* cards */
+  --ink:#17324D;      /* text and outlines */
+  --soft:#5B7389;     /* secondary text */
+  --sun:#FFC93C;      /* stars, primary buttons */
+  --coral:#F2594B;    /* pronunciation, wrong */
+  --leaf:#22B07D;     /* correct */
+  --lagoon:#2E9CCA;   /* accents */
+  --display:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --hebrew:-apple-system,'Arial Hebrew','Noto Sans Hebrew','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:18px;min-height:100%}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;text-wrap:balance}
+h1{font-size:27px} h2{font-size:21px} h3{font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lagoon);outline-offset:3px}
+.he{font-family:var(--hebrew);direction:rtl;unicode-bidi:isolate;line-height:1.5}
+.tr{color:var(--coral);font-weight:800}
+.soft{color:var(--soft)}
+.center{text-align:center}
+
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:18px}
+.btn{min-height:56px;padding:12px 20px;border-radius:18px;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);font-family:var(--display);font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn.go{background:var(--sun)}
+.btn.blue{background:var(--lagoon);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row > .btn{flex:1}
+.top{display:flex;align-items:center;gap:12px}
+.top h1,.top h2{flex:1;min-width:0}
+.back{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 var(--ink);font-size:22px;font-weight:800;flex:none}
+.stars{font-family:var(--display);font-weight:700;background:var(--sun);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:14px;border:3px solid var(--ink);border-radius:999px;background:var(--paper);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);transition:width .25s}
+.note{background:#FFF4D1;border:2px dashed var(--ink);border-radius:16px;padding:12px 14px;font-size:15px}
+
+/* home */
+.hello{display:flex;align-items:center;gap:14px}
+.hello svg{width:96px;flex:none}
+.hello .he{font-size:32px;font-weight:700;line-height:1.2}
+.passport{display:flex;flex-direction:column;gap:8px}
+.chapter{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.chapter small{color:var(--soft);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{min-height:98px;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:var(--paper);transition:transform .08s,box-shadow .08s;position:relative}
+.tile:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.tile .pic{font-size:32px;line-height:1.1}
+.tile b{font-family:var(--display);font-weight:700;font-size:17px;display:block}
+.tile small{font-size:13px;color:var(--ink);opacity:.78;font-weight:700}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:76px}
+.tile.wide .grow{flex:1;min-width:0}
+.tile .tick{font-size:24px}
+.stamp{position:absolute;top:8px;right:8px;border:3px solid var(--coral);color:var(--coral);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-weight:900;font-size:18px;transform:rotate(-14deg);background:rgba(255,255,255,.7)}
+.c1{background:#FFE08A}.c2{background:#BDE8C9}.c3{background:#FFC2B8}.c4{background:#BFE3F7}.c5{background:#E3D2FA}.c6{background:#FFD6A8}
+
+/* flashcard */
+.flash{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 18px}
+.flash .pic{font-size:80px;line-height:1.15;font-family:var(--display);font-weight:700}
+.flash .big{font-size:54px;font-weight:700;line-height:1.4}
+.flash .letter{font-size:116px;font-weight:700;line-height:1.15;color:var(--lagoon)}
+.flash .tr{font-size:24px}
+.flash .en{font-size:20px;font-weight:800}
+.speak{width:68px;height:68px;border-radius:50%;background:var(--lagoon);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:28px;display:grid;place-items:center;flex:none}
+.speak:active{transform:translateY(4px);box-shadow:none}
+.example{display:flex;align-items:center;gap:12px;background:var(--sky);border-radius:16px;padding:10px 14px;margin-top:6px;text-align:left;align-self:stretch}
+.example .pic{font-size:38px}
+.example .he{font-size:26px;font-weight:700}
+
+/* questions */
+.prompt{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.prompt .pic{font-size:68px;line-height:1.15;font-family:var(--display);font-weight:700}
+.prompt .big{font-size:40px;font-weight:700}
+.sign{background:#1E7A46;color:#fff;border:4px solid #fff;outline:3px solid var(--ink);border-radius:12px;padding:8px 26px;font-size:42px;font-weight:700}
+.link{color:var(--soft);text-decoration:underline;min-height:44px;font-weight:800}
+.choices{display:grid;gap:12px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice{min-height:72px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 4px 0 var(--ink);padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.choice .he{font-size:28px;font-weight:700}
+.choice .pic{font-size:42px;line-height:1.15;font-family:var(--display);font-weight:700}
+.choice small{font-weight:800;font-size:14px}
+.choice.right{background:#BDEFD9;border-color:var(--leaf);box-shadow:0 4px 0 var(--leaf)}
+.choice.wrong{background:#FFD3CE;border-color:var(--coral);box-shadow:0 4px 0 var(--coral);animation:shake .3s}
+.locked .choice{pointer-events:none}
+.feedback{text-align:center;font-family:var(--display);font-weight:700;font-size:20px;min-height:28px}
+.feedback.ok{color:var(--leaf)} .feedback.no{color:var(--coral)}
+
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mcard{aspect-ratio:1/1.05;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);background:var(--lagoon);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;padding:4px;overflow:hidden;font-family:var(--display);font-weight:700}
+.mcard.open{background:var(--paper)}
+.mcard.done{background:#BDEFD9;border-color:var(--leaf);box-shadow:0 4px 0 var(--leaf)}
+.mcard .he{font-size:21px;font-weight:700;line-height:1.4}
+.mcard small{font-size:12px;font-weight:800;color:var(--coral);font-family:var(--body);line-height:1.2}
+.mcard small.en{color:var(--ink)}
+.mcard .q{color:#fff}
+
+/* sentence builder and spelling */
+.lane{direction:rtl;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start}
+.slot{flex:1;min-width:84px;min-height:84px;border:3px dashed var(--soft);border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.55);color:var(--soft);font-weight:800;direction:ltr}
+.slot.first{border-color:var(--lagoon)}
+.tray{direction:rtl;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:92px;padding:10px;border-radius:20px;background:rgba(23,50,77,.08)}
+.word{touch-action:none;user-select:none;-webkit-user-select:none;min-width:84px;min-height:76px;padding:6px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--sun);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab}
+.slot .word{width:100%;height:100%;background:var(--paper)}
+.word .he{font-size:25px;font-weight:700;pointer-events:none}
+.word small{font-size:12px;font-weight:800;color:var(--ink);opacity:.8;direction:ltr;pointer-events:none}
+.word.lifted{opacity:.3}
+.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg) scale(1.08);margin:0}
+.shake{animation:shake .3s}
+.arrow{font-weight:800;font-size:14px;color:var(--lagoon);text-align:right}
+.lslot{width:52px;height:60px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-family:var(--hebrew);font-size:36px;font-weight:700}
+.lslot.next{border-bottom-color:var(--lagoon);background:rgba(255,255,255,.6);border-radius:10px 10px 0 0}
+.ltile{width:60px;height:64px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);box-shadow:0 4px 0 var(--ink);font-family:var(--hebrew);font-size:34px;font-weight:700;display:grid;place-items:center}
+.ltile.used{visibility:hidden}
+.ltile.bad{background:#FFD3CE;animation:shake .3s}
+
+/* story */
+.scene{font-size:64px;text-align:center;line-height:1.2;background:linear-gradient(#BFE3F7 0 62%,#F6D58E 62%);border-radius:16px;padding:18px 8px 8px}
+.scene.night{background:linear-gradient(#1B2B55 0 62%,#C9A25B 62%)}
+.line{direction:rtl;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sw{font-family:var(--hebrew);font-size:28px;font-weight:700;padding:4px 10px;border-radius:12px;border-bottom:4px dotted var(--lagoon);min-height:56px}
+.sw.on{background:var(--sun);border-bottom-color:var(--ink)}
+.gloss{text-align:center;min-height:52px}
+
+.finish{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 18px}
+.finish .burst{font-size:64px;animation:pop .5s}
+.bigstamp{border:5px solid var(--coral);color:var(--coral);border-radius:16px;padding:8px 18px;font-family:var(--display);font-weight:800;font-size:20px;transform:rotate(-6deg);animation:pop .5s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* ================= Content =================
+   Word lists: one word per line, written  Hebrew | how to say it | English | picture  */
+const P = text => text.trim().split('\n').map(l => { const [he, tr, en, em] = l.trim().split('|'); return { he, tr, en, em }; });
+const L = rows => rows.map(([he, name, sound, w]) => ({ he, name, sound, word: P(w)[0], letter: true }));
+
+const TRIP = [
+{ name:'Packing our bags', sub:'Letters and first words', c:'c1', stops:[
+  { id:'letters1', name:'Letters: Alef to Zayin', pic:'א', he:true, items: L([
+    ['א','Alef','silent, it carries the vowel','אַרְיֵה|aryeh|lion|🦁'],
+    ['ב','Bet','b (or v without the dot)','בַּיִת|bayit|house|🏠'],
+    ['ג','Gimel','g as in go','גָּמָל|gamal|camel|🐫'],
+    ['ד','Dalet','d','דָּג|dag|fish|🐟'],
+    ['ה','He','h','הַר|har|mountain|⛰️'],
+    ['ו','Vav','v','וֶרֶד|vered|rose|🌹'],
+    ['ז','Zayin','z','זֶבְּרָה|zebra|zebra|🦓'] ]) },
+  { id:'letters2', name:'Letters: Chet to Nun', pic:'ל', he:true, items: L([
+    ['ח','Chet','ch, a scratchy h from the throat','חָתוּל|chatul|cat|🐱'],
+    ['ט','Tet','t','טַוָּס|tavas|peacock|🦚'],
+    ['י','Yod','y','יָד|yad|hand|✋'],
+    ['כ','Kaf','k (or scratchy ch without the dot)','כֶּלֶב|kelev|dog|🐶'],
+    ['ל','Lamed','l','לֵב|lev|heart|❤️'],
+    ['מ','Mem','m','מַיִם|mayim|water|💧'],
+    ['נ','Nun','n','נֵר|ner|candle|🕯️'] ]) },
+  { id:'letters3', name:'Letters: Samech to Tav', pic:'ש', he:true, items: L([
+    ['ס','Samech','s','סוּס|sus|horse|🐴'],
+    ['ע','Ayin','silent, it carries the vowel','עֵץ|etz|tree|🌳'],
+    ['פ','Pe','p (or f without the dot)','פֶּרַח|perach|flower|🌸'],
+    ['צ','Tsadi','ts as in cats','צָב|tsav|turtle|🐢'],
+    ['ק','Kuf','k','קוֹף|kof|monkey|🐒'],
+    ['ר','Resh','r','רַכֶּבֶת|rakevet|train|🚂'],
+    ['ש','Shin','sh (or s with the dot on the left)','שֶׁמֶשׁ|shemesh|sun|☀️'],
+    ['ת','Tav','t','תַּפּוּחַ|tapuach|apple|🍎'] ]) },
+  { id:'vowels', name:'Vowel dots', pic:'מַ', he:true, items: L([
+    ['מַ','Patach, the little line','a as in father','אַבָּא|aba|dad|👨'],
+    ['מֶ','Segol, three dots','e as in bed','כֶּלֶב|kelev|dog|🐶'],
+    ['מִ','Chirik, one dot below','ee as in see','אִמָּא|ima|mom|👩'],
+    ['מוֹ','Cholam, a dot on top','o as in go','קוֹף|kof|monkey|🐒'],
+    ['מוּ','Shuruk, a dot in the middle','oo as in moon','סוּס|sus|horse|🐴'],
+    ['מְ','Shva, two dots standing up','a very short e, or no sound at all','גְּלִידָה|glida|ice cream|🍦'] ]) },
+  { id:'finals', name:'End-of-word letters', pic:'ם', he:true, items: L([
+    ['ך','Final Kaf','ch, the shape Kaf takes at the end of a word','מֶלֶךְ|melech|king|🤴'],
+    ['ם','Final Mem','m, the shape Mem takes at the end of a word','שָׁלוֹם|shalom|hello|👋'],
+    ['ן','Final Nun','n, the shape Nun takes at the end of a word','גַּן|gan|garden|🌷'],
+    ['ף','Final Pe','f, the shape Pe takes at the end of a word','אַף|af|nose|👃'],
+    ['ץ','Final Tsadi','ts, the shape Tsadi takes at the end of a word','עֵץ|etz|tree|🌳'] ]) },
+  { id:'hello', name:'Hello words', pic:'👋', items: P(`
+    שָׁלוֹם|shalom|hello, goodbye, peace|👋
+    תּוֹדָה|toda|thank you|🙏
+    בְּבַקָּשָׁה|bevakasha|please, you are welcome|🤲
+    כֵּן|ken|yes|✅
+    לֹא|lo|no|❌
+    בֹּקֶר טוֹב|boker tov|good morning|🌅
+    לַיְלָה טוֹב|layla tov|good night|😴
+    מַה שְּׁלוֹמֵךְ?|ma shlomech|how are you? (to a girl)|😊
+    סְלִיחָה|slicha|sorry, excuse me|😅
+    לְהִתְרָאוֹת|lehitraot|see you later|🔜`) },
+]},
+{ name:'At the airport', sub:'Numbers, family and getting around', c:'c4', stops:[
+  { id:'numbers', name:'Numbers 1 to 10', pic:'🔢', items: P(`
+    אַחַת|achat|one|1
+    שְׁתַּיִם|shtayim|two|2
+    שָׁלוֹשׁ|shalosh|three|3
+    אַרְבַּע|arba|four|4
+    חָמֵשׁ|chamesh|five|5
+    שֵׁשׁ|shesh|six|6
+    שֶׁבַע|sheva|seven|7
+    שְׁמוֹנֶה|shmone|eight|8
+    תֵּשַׁע|tesha|nine|9
+    עֶשֶׂר|eser|ten|10`) },
+  { id:'family', name:'Family', pic:'👨‍👩‍👧', items: P(`
+    אִמָּא|ima|mom|👩
+    אַבָּא|aba|dad|👨
+    אָח|ach|brother|👦
+    אָחוֹת|achot|sister|👧
+    סַבָּא|saba|grandpa|👴
+    סַבְתָּא|savta|grandma|👵
+    תִּינוֹק|tinok|baby|👶
+    מִשְׁפָּחָה|mishpacha|family|👨‍👩‍👧`) },
+  { id:'travel', name:'Planes and buses', pic:'✈️', items: P(`
+    מָטוֹס|matos|airplane|✈️
+    מִזְוָדָה|mizvada|suitcase|🧳
+    דַּרְכּוֹן|darkon|passport|🛂
+    כַּרְטִיס|kartis|ticket|🎫
+    תִּיק|tik|bag|🎒
+    מוֹנִית|monit|taxi|🚕
+    אוֹטוֹבּוּס|otobus|bus|🚌
+    רַכֶּבֶת|rakevet|train|🚆
+    מְכוֹנִית|mechonit|car|🚗
+    אוֹפַנַּיִם|ofanayim|bicycle|🚲`) },
+  { id:'people', name:'Me, you and questions', pic:'🙋‍♀️', items: P(`
+    אֲנִי|ani|I|🙋‍♀️
+    אַתָּה|ata|you (to a boy)|👦
+    אַתְּ|at|you (to a girl)|👧
+    הוּא|hu|he|🧔
+    הִיא|hi|she|👩‍🦰
+    אֲנַחְנוּ|anachnu|we|👫
+    הֵם|hem|they|👥
+    מִי?|mi|who?|🕵️
+    מָה?|ma|what?|❓
+    אֵיפֹה?|eifo|where?|🗺️`) },
+]},
+{ name:'Tel Aviv and the beach', sub:'Colors, sea and good food', c:'c2', stops:[
+  { id:'colors', name:'Colors', pic:'🎨', items: P(`
+    אָדֹם|adom|red|🔴
+    כָּחֹל|kachol|blue|🔵
+    יָרֹק|yarok|green|🟢
+    צָהֹב|tsahov|yellow|🟡
+    כָּתֹם|katom|orange|🟠
+    סָגֹל|sagol|purple|🟣
+    לָבָן|lavan|white|⚪
+    שָׁחֹר|shachor|black|⚫`) },
+  { id:'beach', name:'At the beach', pic:'🏖️', items: P(`
+    יָם|yam|sea|🌊
+    חוֹף|chof|beach|🏖️
+    שֶׁמֶשׁ|shemesh|sun|☀️
+    בֶּגֶד יָם|beged yam|swimsuit|🩱
+    מִשְׁקְפֵי שֶׁמֶשׁ|mishkefei shemesh|sunglasses|🕶️
+    צֶדֶף|tsedef|seashell|🐚
+    סִירָה|sira|boat|⛵
+    כַּדּוּר|kadur|ball|⚽
+    מַטְקוֹת|matkot|beach paddle ball|🏓
+    גְּלִידָה|glida|ice cream|🍦`) },
+  { id:'food', name:'Food', pic:'🍎', items: P(`
+    לֶחֶם|lechem|bread|🍞
+    חָלָב|chalav|milk|🥛
+    תַּפּוּחַ|tapuach|apple|🍎
+    בָּנָנָה|banana|banana|🍌
+    גְּבִינָה|gvina|cheese|🧀
+    בֵּיצָה|beitsa|egg|🥚
+    מַיִם|mayim|water|💧
+    עוּגָה|uga|cake|🍰`) },
+  { id:'israelifood', name:'Israeli food', pic:'🧆', items: P(`
+    פָלָאפֶל|falafel|falafel|🧆
+    חוּמוּס|chumus|hummus|🥣
+    פִּיתָה|pita|pita bread|🫓
+    סָלָט|salat|salad|🥗
+    שַׁקְשׁוּקָה|shakshuka|shakshuka, eggs in tomato sauce|🍳
+    מִיץ|mits|juice|🧃
+    תַּפּוּז|tapuz|orange|🍊
+    אֲבַטִּיחַ|avatiach|watermelon|🍉
+    עַגְבָנִיָּה|agvaniya|tomato|🍅
+    מְלָפְפוֹן|melafefon|cucumber|🥒`) },
+  { id:'restaurant', name:'At the restaurant', pic:'🍽️', items: P(`
+    מִסְעָדָה|mis'ada|restaurant|🍽️
+    תַּפְרִיט|tafrit|menu|📋
+    מֶלְצַר|meltsar|waiter|🤵
+    כּוֹס|kos|cup, glass|☕
+    מַזְלֵג|mazleg|fork|🍴
+    כַּף|kaf|spoon|🥄
+    סַכִּין|sakin|knife|🔪
+    חֶשְׁבּוֹן|cheshbon|the bill|🧾
+    טָעִים|ta'im|tasty|😋
+    אֲנִי רְעֵבָה|ani re'eva|I am hungry (a girl says)|🤤`) },
+]},
+{ name:'Jerusalem and the shuk', sub:'Shopping, signs and finding the way', c:'c6', stops:[
+  { id:'tens', name:'Big numbers', pic:'💯', items: P(`
+    אֶפֶס|efes|zero|0
+    עֶשְׂרִים|esrim|twenty|20
+    שְׁלוֹשִׁים|shloshim|thirty|30
+    אַרְבָּעִים|arba'im|forty|40
+    חֲמִשִּׁים|chamishim|fifty|50
+    שִׁשִּׁים|shishim|sixty|60
+    שִׁבְעִים|shiv'im|seventy|70
+    שְׁמוֹנִים|shmonim|eighty|80
+    תִּשְׁעִים|tish'im|ninety|90
+    מֵאָה|me'a|one hundred|100`) },
+  { id:'shuk', name:'At the shuk', pic:'🧺', items: P(`
+    שׁוּק|shuk|market|🧺
+    כֶּסֶף|kesef|money|💰
+    שֶׁקֶל|shekel|shekel, Israeli money|🪙
+    כַּמָּה זֶה עוֹלֶה?|kama ze ole|how much is it?|🤔
+    חֲנוּת|chanut|shop|🏪
+    יָקָר|yakar|expensive|💎
+    זוֹל|zol|cheap|🏷️
+    מַתָּנָה|matana|gift|🎁
+    שַׂקִּית|sakit|shopping bag|🛍️
+    אֲנִי רוֹצָה|ani rotsa|I want (a girl says)|🙋‍♀️`) },
+  { id:'city', name:'In the city', pic:'🏙️', items: P(`
+    רְחוֹב|rechov|street|🛣️
+    עִיר|ir|city|🏙️
+    מָלוֹן|malon|hotel|🏨
+    מוּזֵיאוֹן|muze'on|museum|🏛️
+    גַּן|gan|garden, park|🌷
+    בֵּית סֵפֶר|beit sefer|school|🏫
+    בֵּית כְּנֶסֶת|beit knesset|synagogue|🕍
+    חוֹמָה|choma|city wall|🧱
+    גֶּשֶׁר|gesher|bridge|🌉
+    מִגְדָּל|migdal|tower|🗼`) },
+  { id:'signs', name:'Street signs', pic:'🛑', items: P(`
+    יְצִיאָה|yetsi'a|exit|🚪
+    כְּנִיסָה|knisa|entrance|🚶
+    שֵׁרוּתִים|sherutim|restrooms|🚻
+    פָּתוּחַ|patuach|open|🔓
+    סָגוּר|sagur|closed|🔒
+    עֲצֹר|atsor|stop|🛑
+    דְּחֹף|dchof|push|💪
+    מְשֹׁךְ|meshoch|pull|🧲
+    סַכָּנָה|sakana|danger|⚠️
+    קֻפָּה|kupa|cashier, ticket desk|💵
+    מַעֲלִית|ma'alit|elevator|🛗`) },
+  { id:'directions', name:'Which way?', pic:'🧭', items: P(`
+    יָמִינָה|yamina|to the right|➡️
+    שְׂמֹאלָה|smola|to the left|⬅️
+    יָשָׁר|yashar|straight ahead|⬆️
+    פֹּה|po|here|📍
+    שָׁם|sham|there|👉
+    קָרוֹב|karov|near|🤏
+    רָחוֹק|rachok|far|🔭
+    לְמַעְלָה|lemala|up|🔼
+    לְמַטָּה|lemata|down|🔽
+    אֵיפֹה הַשֵּׁרוּתִים?|eifo ha-sherutim|where is the restroom?|🚽`) },
+]},
+{ name:'Desert, sea and mountains', sub:'Animals, nature and weather', c:'c3', stops:[
+  { id:'animals', name:'Animals', pic:'🐶', items: P(`
+    כֶּלֶב|kelev|dog|🐶
+    חָתוּל|chatul|cat|🐱
+    סוּס|sus|horse|🐴
+    דָּג|dag|fish|🐟
+    צִפּוֹר|tsipor|bird|🐦
+    פָּרָה|para|cow|🐄
+    אַרְיֵה|aryeh|lion|🦁
+    פִּיל|pil|elephant|🐘
+    גָּמָל|gamal|camel|🐫
+    עֵז|ez|goat|🐐`) },
+  { id:'nature', name:'Nature', pic:'🏜️', items: P(`
+    הַר|har|mountain|⛰️
+    מִדְבָּר|midbar|desert|🏜️
+    נָהָר|nahar|river|🏞️
+    עֵץ|etz|tree|🌳
+    פֶּרַח|perach|flower|🌸
+    עָנָן|anan|cloud|☁️
+    יָרֵחַ|yareach|moon|🌙
+    כּוֹכָב|kochav|star|⭐
+    אֶבֶן|even|stone|🪨
+    יָם הַמֶּלַח|yam ha-melach|the Dead Sea|🧂`) },
+  { id:'weather', name:'Weather and seasons', pic:'🌤️', items: P(`
+    חַם|cham|hot|🥵
+    קַר|kar|cold|🥶
+    גֶּשֶׁם|geshem|rain|🌧️
+    רוּחַ|ruach|wind|💨
+    שֶׁלֶג|sheleg|snow|❄️
+    קַיִץ|kayits|summer|⛱️
+    חֹרֶף|choref|winter|⛄
+    אָבִיב|aviv|spring|🌱
+    סְתָו|stav|autumn|🍂
+    מֶזֶג אֲוִיר|mezeg avir|weather|🌤️`) },
+  { id:'body', name:'My body', pic:'✋', items: P(`
+    רֹאשׁ|rosh|head|🗣️
+    יָד|yad|hand|✋
+    רֶגֶל|regel|leg, foot|🦶
+    עַיִן|ayin|eye|👁️
+    אֹזֶן|ozen|ear|👂
+    אַף|af|nose|👃
+    פֶּה|pe|mouth|👄
+    שֵׁן|shen|tooth|🦷
+    שֵׂעָר|se'ar|hair|💇
+    לֵב|lev|heart|❤️`) },
+  { id:'clothes', name:'Clothes', pic:'👕', items: P(`
+    חֻלְצָה|chultsa|shirt|👕
+    מִכְנָסַיִם|michnasayim|pants|👖
+    שִׂמְלָה|simla|dress|👗
+    נַעֲלַיִם|na'alayim|shoes|👟
+    גַּרְבַּיִם|garbayim|socks|🧦
+    כּוֹבַע|kova|hat|🧢
+    מְעִיל|me'il|coat|🧥
+    סַנְדָּלִים|sandalim|sandals|🩴
+    מִשְׁקָפַיִם|mishkafayim|glasses|👓
+    שָׁעוֹן|sha'on|watch, clock|⌚`) },
+]},
+{ name:'Like a local', sub:'Everyday talk', c:'c5', stops:[
+  { id:'days', name:'Days of the week', pic:'📅', items: P(`
+    יוֹם רִאשׁוֹן|yom rishon|Sunday|SUN
+    יוֹם שֵׁנִי|yom sheni|Monday|MON
+    יוֹם שְׁלִישִׁי|yom shlishi|Tuesday|TUE
+    יוֹם רְבִיעִי|yom revi'i|Wednesday|WED
+    יוֹם חֲמִישִׁי|yom chamishi|Thursday|THU
+    יוֹם שִׁשִּׁי|yom shishi|Friday|FRI
+    שַׁבָּת|shabbat|Saturday|SAT
+    הַיּוֹם|hayom|today|📅
+    מָחָר|machar|tomorrow|⏭️
+    אֶתְמוֹל|etmol|yesterday|⏮️`) },
+  { id:'time', name:'Morning to night', pic:'🕐', items: P(`
+    בֹּקֶר|boker|morning|🌅
+    צָהֳרַיִם|tsohorayim|noon|🌞
+    עֶרֶב|erev|evening|🌆
+    לַיְלָה|layla|night|🌃
+    שָׁעָה|sha'a|hour|🕐
+    דַּקָּה|daka|minute|⏱️
+    עַכְשָׁו|achshav|now|⏰
+    אַחַר כָּךְ|achar kach|later|⏳
+    שָׁבוּעַ|shavua|week|🗓️
+    מַה הַשָּׁעָה?|ma ha-sha'a|what time is it?|⌚`) },
+  { id:'feelings', name:'How I feel', pic:'😀', items: P(`
+    שְׂמֵחָה|smecha|happy (a girl)|😀
+    עֲצוּבָה|atsuva|sad (a girl)|😢
+    עֲיֵפָה|ayefa|tired (a girl)|🥱
+    צְמֵאָה|tsme'a|thirsty (a girl)|🚰
+    כּוֹעֶסֶת|ko'eset|angry (a girl)|😠
+    מְפַחֶדֶת|mefachedet|scared (a girl)|😱
+    חוֹלָה|chola|sick (a girl)|🤒
+    טוֹב|tov|good|👍
+    רַע|ra|bad|👎
+    כֵּיף|keif|fun|🥳`) },
+  { id:'actions', name:'Things to do', pic:'🏃', items: P(`
+    לֶאֱכֹל|le'echol|to eat|🍽️
+    לִשְׁתּוֹת|lishtot|to drink|🥤
+    לָלֶכֶת|lalechet|to walk, to go|🚶
+    לָרוּץ|laruts|to run|🏃
+    לִישֹׁן|lishon|to sleep|😴
+    לְשַׂחֵק|lesachek|to play|🎮
+    לִקְרֹא|likro|to read|📖
+    לִכְתֹּב|lichtov|to write|✍️
+    לִשְׂחוֹת|lischot|to swim|🏊
+    לִרְאוֹת|lir'ot|to see|👀`) },
+  { id:'describe', name:'Describing words', pic:'✨', items: P(`
+    גָּדוֹל|gadol|big|🐘
+    קָטָן|katan|small|🐜
+    יָפֶה|yafe|beautiful|🌺
+    חָדָשׁ|chadash|new|✨
+    יָשָׁן|yashan|old (for things)|🏚️
+    מַהֵר|maher|fast|🐇
+    לְאַט|le'at|slowly|🐢
+    הַרְבֵּה|harbe|a lot|💯
+    קְצָת|ktsat|a little|🤏
+    טוֹב מְאֹד|tov me'od|very good|🏅`) },
+  { id:'room', name:'In the hotel room', pic:'🛏️', items: P(`
+    חֶדֶר|cheder|room|🛋️
+    מִטָּה|mita|bed|🛏️
+    כִּסֵּא|kise|chair|🪑
+    דֶּלֶת|delet|door|🚪
+    חַלּוֹן|chalon|window|🪟
+    מַפְתֵּחַ|mafteach|key|🔑
+    מִקְלַחַת|miklachat|shower|🚿
+    מְנוֹרָה|menora|lamp|💡
+    טֵלֵפוֹן|telefon|phone|📱
+    סֵפֶר|sefer|book|📕`) },
+  { id:'meeting', name:'Making friends', pic:'🤝', items: P(`
+    מַה שְּׁמֵךְ?|ma shmech|what is your name? (to a girl)|🏷️
+    קוֹרְאִים לִי|kor'im li|my name is|📛
+    נָעִים מְאֹד|na'im me'od|nice to meet you|🤝
+    אֲנִי בַּת עֶשֶׂר|ani bat eser|I am ten years old (a girl says)|🎂
+    אֲנִי לֹא מְבִינָה|ani lo mevina|I don't understand (a girl says)|🤷‍♀️
+    עוֹד פַּעַם|od pa'am|one more time|🔁
+    מַזָּל טוֹב|mazal tov|congratulations|🎉
+    בְּתֵאָבוֹן|bete'avon|enjoy your meal|🥗
+    חֲבֵרָה|chavera|friend (a girl)|👭
+    יַאלְלָה|yalla|come on, let's go|🏃‍♀️`) },
+  { id:'israel', name:'Israel words', pic:'🇮🇱', items: P(`
+    יִשְׂרָאֵל|Yisra'el|Israel|🇮🇱
+    יְרוּשָׁלַיִם|Yerushalayim|Jerusalem|🌇
+    תֵּל אָבִיב|Tel Aviv|Tel Aviv|🏙️
+    כֹּתֶל|kotel|the Western Wall|🧱
+    דֶּגֶל|degel|flag|🚩
+    שַׁבָּת שָׁלוֹם|shabbat shalom|have a peaceful Shabbat|🕊️
+    חַלָּה|chala|challah bread|🥖
+    נֵרוֹת|nerot|candles|🕯️
+    חַג שָׂמֵחַ|chag sameach|happy holiday|🎊
+    תּוֹדָה רַבָּה|toda raba|thank you very much|💐`) },
+]},
+];
+const TOPICS = TRIP.flatMap(ch => ch.stops.map(s => (s.c = ch.c, s)));
+const topic = id => TOPICS.find(t => t.id === id);
+
+/* Sentences: words in correct Hebrew order (the first one is read first, on the right). */
+const B = (en, words, tip) => ({ en, tip, words: words.split(' ').map(w => w.split(':')) });
+const SETS = [
+{ name:'First sentences', pic:'🧩', list:[
+  B('I love ice cream. (a girl says)', 'אֲנִי:ani אוֹהֶבֶת:ohevet גְּלִידָה:glida', 'A girl says ohevet. A boy says ohev.'),
+  B('The dog is big.', 'הַכֶּלֶב:ha-kelev גָּדוֹל:gadol', 'Hebrew skips the word "is". You just say "the dog big". And "the" sticks to the front of the word: ha-kelev.'),
+  B('I have a cat.', 'יֵשׁ:yesh לִי:li חָתוּל:chatul', 'Hebrew says "there is, to me, cat". There is no word for "a".'),
+  B('The cake is tasty.', "הָעוּגָה:ha-uga טְעִימָה:te'ima", "Uga is a girl word, so tasty ends with an \"a\" sound: te'ima. For a boy word it is ta'im."),
+  B('Mom is eating an apple.', 'אִמָּא:ima אוֹכֶלֶת:ochelet תַּפּוּחַ:tapuach', 'Who, then what they do, then the thing. The same order as English.'),
+  B('Dad is drinking cold water.', 'אַבָּא:aba שׁוֹתֶה:shote מַיִם:mayim קָרִים:karim', 'Describing words come after the thing: "water cold", not "cold water".'),
+]},
+{ name:'Beach and food', pic:'🏖️', list:[
+  B('I want ice cream. (a girl says)', 'אֲנִי:ani רוֹצָה:rotsa גְּלִידָה:glida', 'A girl says rotsa. A boy says rotse.'),
+  B('The sea is blue.', 'הַיָּם:ha-yam כָּחֹל:kachol', 'Ha at the front means "the". Still no word for "is".'),
+  B('I am eating falafel. (a girl says)', 'אֲנִי:ani אוֹכֶלֶת:ochelet פָלָאפֶל:falafel', '"I eat" and "I am eating" are the same in Hebrew.'),
+  B('Water, please.', 'מַיִם:mayim בְּבַקָּשָׁה:bevakasha', 'Add bevakasha to anything you ask for.'),
+  B('The pita is hot.', 'הַפִּיתָה:ha-pita חַמָּה:chama', 'Pita is a girl word, so hot is chama. For a boy word it is cham.'),
+  B('We are going to the beach.', 'אֲנַחְנוּ:anachnu הוֹלְכִים:holchim לַחוֹף:la-chof', 'La at the front of a word means "to the".'),
+]},
+{ name:'Around the city', pic:'🏙️', list:[
+  B('Where is the hotel?', 'אֵיפֹה:eifo הַמָּלוֹן:ha-malon', 'Just "where the hotel?". No "is" needed.'),
+  B('The museum is closed.', "הַמּוּזֵיאוֹן:ha-muze'on סָגוּר:sagur", 'Look for sagur (closed) and patuach (open) on doors.'),
+  B('I see a big tower. (a girl says)', "אֲנִי:ani רוֹאָה:ro'a מִגְדָּל:migdal גָּדוֹל:gadol", 'The describing word comes last: "tower big".'),
+  B('How much is it?', 'כַּמָּה:kama זֶה:ze עוֹלֶה:ole', 'Kama means "how much". The best sentence for the shuk.'),
+  B('The shop is open today.', 'הַחֲנוּת:ha-chanut פְּתוּחָה:ptucha הַיּוֹם:hayom', 'Chanut is a girl word, so open is ptucha, not patuach.'),
+  B('This is a beautiful city.', 'זֹאת:zot עִיר:ir יָפָה:yafa', 'Ir is a girl word: "this" is zot (ze for boy words) and beautiful is yafa.'),
+]},
+{ name:'Nature and feelings', pic:'🏜️', list:[
+  B('It is hot today.', 'חַם:cham הַיּוֹם:hayom', 'Only two words. Hebrew does not need "it is".'),
+  B('I am tired. (a girl says)', 'אֲנִי:ani עֲיֵפָה:ayefa', 'A boy says ayef.'),
+  B('The camel is drinking water.', 'הַגָּמָל:ha-gamal שׁוֹתֶה:shote מַיִם:mayim', 'Camels can drink a whole bathtub of water at once.'),
+  B('There are stars in the sky.', 'יֵשׁ:yesh כּוֹכָבִים:kochavim בַּשָּׁמַיִם:ba-shamayim', 'Yesh means "there is" or "there are". Ba at the front means "in the".'),
+  B("I don't want to sleep. (a girl says)", 'אֲנִי:ani לֹא:lo רוֹצָה:rotsa לִישֹׁן:lishon', 'Put lo (no) before the action word to say "not".'),
+  B('The mountain is very big.', "הָהָר:ha-har גָּדוֹל:gadol מְאֹד:me'od", "Me'od (very) comes after the word it makes stronger."),
+]},
+{ name:'Talking to people', pic:'🤝', list:[
+  B('What is your name? (to a girl)', 'מַה:ma שְּׁמֵךְ:shmech', 'To a boy you say ma shimcha.'),
+  B('My name is Gali.', "קוֹרְאִים:kor'im לִי:li גַּלִּי:Gali", 'It really means "they call me Gali". Say your own name instead.'),
+  B("I don't understand. (a girl says)", 'אֲנִי:ani לֹא:lo מְבִינָה:mevina', 'A very useful sentence. A boy says mevin.'),
+  B('Thank you very much.', 'תּוֹדָה:toda רַבָּה:raba', 'Raba means "a lot".'),
+  B('I have a little sister.', 'יֵשׁ:yesh לִי:li אָחוֹת:achot קְטַנָּה:ktana', 'Sister is a girl word, so small is ktana, not katan.'),
+  B('Do you want to play? (to a girl)', 'אַתְּ:at רוֹצָה:rotsa לְשַׂחֵק:lesachek', 'A question uses the same words. Only your voice goes up at the end.'),
+]},
+];
+
+const STORIES = [
+{ name:'Gali and the cake', pic:'🍰', pages:[
+  { scene:'🐫', en:'Hello! I am Gali.', w:[['שָׁלוֹם!','shalom','hello'],['אֲנִי','ani','I'],['גַּלִּי.','Gali','Gali']] },
+  { scene:'🌵 🐫 ☀️', en:'I am a small camel.', w:[['אֲנִי','ani','I'],['גָּמָל','gamal','camel'],['קָטָן.','katan','small']] },
+  { scene:'🐫 🐱', en:'I have a friend. He is a cat.', w:[['יֵשׁ','yesh','there is'],['לִי','li','to me'],['חָבֵר.','chaver','friend'],['הוּא','hu','he'],['חָתוּל.','chatul','cat']] },
+  { scene:'🐫 🍰 🐱', en:'We are eating cake.', w:[['אֲנַחְנוּ','anachnu','we'],['אוֹכְלִים','ochlim','are eating'],['עוּגָה.','uga','cake']] },
+  { scene:'😋 🍰', en:'The cake is tasty! Thank you!', w:[['הָעוּגָה','ha-uga','the cake'],['טְעִימָה!',"te'ima",'tasty'],['תּוֹדָה!','toda','thank you']] },
+  { scene:'🌙 ⭐ 🐫 🐱', night:true, en:'Good night, friends!', w:[['לַיְלָה','layla','night'],['טוֹב,','tov','good'],['חֲבֵרִים!','chaverim','friends']] },
+]},
+{ name:'Gali at the beach', pic:'🌊', pages:[
+  { scene:'☀️ 🥵', en:'Today it is very hot.', w:[['הַיּוֹם','hayom','today'],['חַם','cham','hot'],['מְאֹד.',"me'od",'very']] },
+  { scene:'🐫 🏖️', en:'Gali goes to the sea.', w:[['גַּלִּי','Gali','Gali'],['הוֹלֵךְ','holech','goes'],['לַיָּם.','la-yam','to the sea']] },
+  { scene:'🌊 💧', en:'The water is blue and cold.', w:[['הַמַּיִם','ha-mayim','the water'],['כְּחֻלִּים','kchulim','blue'],['וְקָרִים.','ve-karim','and cold']] },
+  { scene:'🐫 👀 🐟', en:'Gali sees a small fish.', w:[['גַּלִּי','Gali','Gali'],['רוֹאֶה',"ro'e",'sees'],['דָּג','dag','fish'],['קָטָן.','katan','small']] },
+  { scene:'🐟 💬', en:'The fish says: Hello!', w:[['הַדָּג','ha-dag','the fish'],['אוֹמֵר:','omer','says'],['שָׁלוֹם!','shalom','hello']] },
+  { scene:'🐫 🌊 🥳', en:'What fun at the sea!', w:[['אֵיזֶה','eize','what a'],['כֵּיף','keif','fun'],['בַּיָּם!','ba-yam','at the sea']] },
+]},
+{ name:'Gali at the shuk', pic:'🧺', pages:[
+  { scene:'🐫 🐱 🧺', en:'Gali and the cat are at the market.', w:[['גַּלִּי','Gali','Gali'],['וְהֶחָתוּל','ve-he-chatul','and the cat'],['בַּשּׁוּק.','ba-shuk','at the market']] },
+  { scene:'🍊 🍉 🍊', en:'There are oranges and watermelons here.', w:[['יֵשׁ','yesh','there are'],['פֹּה','po','here'],['תַּפּוּזִים','tapuzim','oranges'],['וַאֲבַטִּיחִים.','va-avatichim','and watermelons']] },
+  { scene:'🐫 🤔 🧃', en:'How much is it?', w:[['כַּמָּה','kama','how much'],['זֶה','ze','this'],['עוֹלֶה?','ole','costs']] },
+  { scene:'🪙 🪙 🪙 🪙 🪙', en:'Five shekels.', w:[['חֲמִשָּׁה','chamisha','five (for boy words)'],['שְׁקָלִים.','shkalim','shekels']] },
+  { scene:'🐱 🧃', en:'The cat wants juice.', w:[['הֶחָתוּל','he-chatul','the cat'],['רוֹצֶה','rotse','wants'],['מִיץ.','mits','juice']] },
+  { scene:'🐫 🐱 👋', en:'Thank you very much, and see you later!', w:[['תּוֹדָה','toda','thank you'],['רַבָּה','raba','very much'],['וּלְהִתְרָאוֹת!','u-lehitraot','and see you later']] },
+]},
+{ name:'A night in the desert', pic:'🌙', pages:[
+  { scene:'🌵 🐫 🌙', night:true, en:'Gali is in the desert at night.', w:[['גַּלִּי','Gali','Gali'],['בַּמִּדְבָּר','ba-midbar','in the desert'],['בַּלַּיְלָה.','ba-layla','at night']] },
+  { scene:'🌕', night:true, en:'The moon is big and beautiful.', w:[['הַיָּרֵחַ','ha-yareach','the moon'],['גָּדוֹל','gadol','big'],['וְיָפֶה.','ve-yafe','and beautiful']] },
+  { scene:'⭐ ✨ ⭐ ✨ ⭐', night:true, en:'There are a lot of stars.', w:[['יֵשׁ','yesh','there are'],['הַרְבֵּה','harbe','a lot of'],['כּוֹכָבִים.','kochavim','stars']] },
+  { scene:'🐫 🥱', night:true, en:'Gali is a little tired.', w:[['גַּלִּי','Gali','Gali'],['קְצָת','ktsat','a little'],['עָיֵף.','ayef','tired (a boy)']] },
+  { scene:'🐫 💧 🌴', night:true, en:'He drinks water and eats a date.', w:[['הוּא','hu','he'],['שׁוֹתֶה','shote','drinks'],['מַיִם','mayim','water'],['וְאוֹכֵל','ve-ochel','and eats'],['תָּמָר.','tamar','a date']] },
+  { scene:'😴 🐫 ⭐', night:true, en:'Good night, Israel!', w:[['לַיְלָה','layla','night'],['טוֹב,','tov','good'],['יִשְׂרָאֵל!',"Yisra'el",'Israel']] },
+]},
+];
+
+/* Numbers 1 to 100 for the price game */
+const UNITS = [['',''],['אַחַת','achat'],['שְׁתַּיִם','shtayim'],['שָׁלוֹשׁ','shalosh'],['אַרְבַּע','arba'],['חָמֵשׁ','chamesh'],['שֵׁשׁ','shesh'],['שֶׁבַע','sheva'],['שְׁמוֹנֶה','shmone'],['תֵּשַׁע','tesha']];
+const TEENS = [['עֶשֶׂר','eser'],['אַחַת עֶשְׂרֵה','achat esre'],['שְׁתֵּים עֶשְׂרֵה','shteim esre'],['שְׁלוֹשׁ עֶשְׂרֵה','shlosh esre'],['אַרְבַּע עֶשְׂרֵה','arba esre'],['חֲמֵשׁ עֶשְׂרֵה','chamesh esre'],['שֵׁשׁ עֶשְׂרֵה','shesh esre'],['שְׁבַע עֶשְׂרֵה','shva esre'],['שְׁמוֹנֶה עֶשְׂרֵה','shmone esre'],['תְּשַׁע עֶשְׂרֵה','tsha esre']];
+const TENS = [,,['עֶשְׂרִים','esrim'],['שְׁלוֹשִׁים','shloshim'],['אַרְבָּעִים',"arba'im"],['חֲמִשִּׁים','chamishim'],['שִׁשִּׁים','shishim'],['שִׁבְעִים',"shiv'im"],['שְׁמוֹנִים','shmonim'],['תִּשְׁעִים',"tish'im"]];
+function numberWord(n){
+  let he, tr;
+  if (n === 100) [he, tr] = ['מֵאָה', "me'a"];
+  else if (n < 10) [he, tr] = UNITS[n];
+  else if (n < 20) [he, tr] = TEENS[n - 10];
+  else {
+    const t = TENS[Math.floor(n / 10)], u = n % 10;
+    if (!u) [he, tr] = t;
+    else { const soft = u === 2 || u === 8; he = t[0] + ' ' + (soft ? 'וּ' : 'וְ') + UNITS[u][0]; tr = t[1] + (soft ? ' u-' : ' ve-') + UNITS[u][1]; }
+  }
+  return { he, tr, en: String(n), em: String(n), n };
+}
+
+/* ================= State ================= */
+const KEY = 'gali-hebrew-v1';
+let S = { stars: 0, done: {}, sets: {}, stories: {} };
+let V = { name: 'home' };
+let offlineReady = false;
+const app = document.getElementById('app');
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(extra){
+  try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(e){}
+  if (extra && typeof extra.stars === 'number' && extra.stars > S.stars) Object.assign(S, extra);
+  S.done = S.done || {}; S.sets = S.sets || {}; S.stories = S.stories || {};
+  for (const id in S.done) if (S.done[id] === true) S.done[id] = { quiz: 1 };   // progress saved by the first version
+}
+function addStars(n){ S.stars += n; save(); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const strip = s => s.replace(/[֑-ׇ]/g, '');          // Hebrew without the vowel dots, as on real signs
+const gw = it => it.letter ? it.word : it;                      // the word a card teaches
+const attrs = o => Object.entries(o).map(([k, v]) => `data-${k}="${v}"`).join(' ');
+
+const ACTIVITIES = [
+  { id:'cards',  name:'Learn the cards',  sub:'Look, listen and say it', pic:'🎴' },
+  { id:'quiz',   name:'Quiz',             sub:'Pick the right Hebrew',   pic:'❓' },
+  { id:'listen', name:'Listen and pick',  sub:'Hear a word, find it',    pic:'👂' },
+  { id:'read',   name:'Read the sign',    sub:'Hebrew with no dots, like on the street', pic:'🚏' },
+  { id:'memory', name:'Memory pairs',     sub:'Match word and picture',  pic:'🧠' },
+  { id:'spell',  name:'Spell it',         sub:'Tap the letters in order', pic:'🔤' },
+];
+function spellable(t){
+  return t.items.map(gw).filter(w => { const s = strip(w.he); return /^[א-ת]{2,7}$/.test(s); });
+}
+function actsOf(t){ return ACTIVITIES.filter(a => a.id !== 'spell' || spellable(t).length >= 3); }
+const doneCount = t => actsOf(t).filter(a => (S.done[t.id] || {})[a.id]).length;
+const stamped = t => doneCount(t) === actsOf(t).length;
+function markDone(t, act){
+  const before = stamped(t);
+  S.done[t.id] = Object.assign({}, S.done[t.id], { [act]: 1 }); save();
+  return !before && stamped(t);
+}
+
+/* ================= Voice ================= */
+let voiceMissing = false;
+function hebrewVoice(){ try{ return speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)); }catch(e){ return null; } }
+function checkVoices(){
+  try{
+    const missing = speechSynthesis.getVoices().length > 0 && !hebrewVoice();
+    if (missing !== voiceMissing){ voiceMissing = missing; if (V.name === 'home') render(true); }
+  }catch(e){}
+}
+function say(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[.,!?:]/g, ''));
+    u.lang = 'he-IL'; u.rate = 0.75;
+    const v = hebrewVoice(); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+try{ speechSynthesis.addEventListener('voiceschanged', checkVoices); setTimeout(checkVoices, 1200); }catch(e){}
+
+/* ================= Views ================= */
+const GALI = `<svg viewBox="0 0 120 104" role="img" aria-label="Gali the camel">
+  <g stroke="#17324D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 62 q-10 4 -12 14" fill="none"/>
+    <rect x="36" y="70" width="9" height="26" rx="4" fill="#D99A3F"/><rect x="72" y="70" width="9" height="26" rx="4" fill="#D99A3F"/>
+    <rect x="48" y="72" width="9" height="26" rx="4" fill="#F1B45B"/><rect x="62" y="72" width="9" height="26" rx="4" fill="#F1B45B"/>
+    <ellipse cx="56" cy="42" rx="17" ry="16" fill="#F1B45B"/>
+    <ellipse cx="58" cy="62" rx="34" ry="19" fill="#F1B45B"/>
+    <path d="M82 58 V30 q0 -8 8 -8 h4 q8 0 8 8 v28 z" fill="#F1B45B" stroke="none"/>
+    <path d="M82 60 V30 M94 52 v8" fill="none"/>
+    <ellipse cx="98" cy="24" rx="16" ry="12" fill="#F1B45B"/>
+    <path d="M86 15 l-3 -8 l8 4" fill="#F1B45B"/>
+    <path d="M100 30 q5 4 10 0" fill="none"/>
+  </g>
+  <circle cx="101" cy="21" r="2.8" fill="#17324D"/><circle cx="93" cy="29" r="3.5" fill="#F2594B" opacity=".55"/>
+</svg>`;
+
+function header(title, back){
+  return `<div class="top">
+    <button class="back" ${attrs(back || { a:'home' })} aria-label="Back">←</button>
+    <h2>${title}</h2><span class="stars" aria-label="${S.stars} stars">⭐ ${S.stars}</span></div>`;
+}
+const bar = part => `<div class="bar" aria-hidden="true"><i style="width:${Math.round(part * 100)}%"></i></div>`;
+const backOf = t => t ? { a:'stop', id:t.id } : { a:'home' };
+
+function viewHome(){
+  const stamps = TOPICS.filter(stamped).length;
+  const next = TOPICS.find(t => !stamped(t));
+  const chapters = TRIP.map((ch, n) => `
+    <div class="chapter"><h2>${n + 1}. ${ch.name}</h2><small>${ch.sub}</small></div>
+    <div class="grid">${ch.stops.map(t => `<button class="tile ${t.c}" data-a="stop" data-id="${t.id}">
+        <span class="pic ${t.he ? 'he' : ''}">${t.pic}</span>
+        <span><b>${t.name}</b><small>${doneCount(t)} of ${actsOf(t).length} games done</small></span>
+        ${stamped(t) ? '<span class="stamp" aria-label="Stamped">✓</span>' : ''}</button>`).join('')}</div>`).join('');
+  const setsDone = SETS.filter((s, i) => S.sets[i]).length, storiesDone = STORIES.filter((s, i) => S.stories[i]).length;
+  return `
+  <div class="top"><h1>Gali's Hebrew adventure</h1><span class="stars" aria-label="${S.stars} stars">⭐ ${S.stars}</span></div>
+  <div class="card hello">${GALI}
+    <div><div class="he">שָׁלוֹם!</div>
+      <div><span class="tr">shalom</span> means hello. I'm Gali. Come with me on a trip around Israel.</div></div>
+  </div>
+  ${next ? `<button class="btn go" data-a="stop" data-id="${next.id}">Next stop: ${next.name} →</button>` : `<div class="note"><b>Every stop is stamped.</b> Kol hakavod! Keep playing Gali's mix to stay sharp.</div>`}
+  <div class="card passport"><b>Passport: ${stamps} of ${TOPICS.length} stamps</b>${bar(stamps / TOPICS.length)}
+    <small class="soft">Finish every game at a stop to get its stamp.</small></div>
+  ${voiceMissing ? `<div class="note">This device has no Hebrew voice, so the speaker buttons stay quiet. Read the red line under each word to know how it sounds.</div>` : ''}
+  <div class="chapter"><h2>Play any time</h2><small>Games that use everything you have learned</small></div>
+  <div class="grid">
+    <button class="tile c1" data-a="mix"><span class="pic">🎲</span><span><b>Gali's mix</b><small>10 surprise questions</small></span></button>
+    <button class="tile c6" data-a="price"><span class="pic">🪙</span><span><b>Shuk prices</b><small>Numbers up to 100</small></span></button>
+    <button class="tile c2" data-a="sets"><span class="pic">🧩</span><span><b>Build a sentence</b><small>${setsDone} of ${SETS.length} sets done</small></span></button>
+    <button class="tile c4" data-a="stories"><span class="pic">📖</span><span><b>Story time</b><small>${storiesDone} of ${STORIES.length} stories read</small></span></button>
+  </div>
+  ${chapters}
+  ${offlineReady ? `<p class="soft center">✓ Saved on this phone. It works with no internet.</p>` : ''}`;
+}
+
+function viewStop(){
+  const t = V.t, d = S.done[t.id] || {};
+  return `${header(t.name)}
+  <div class="card passport"><b>${stamped(t) ? 'Stamped ✓ Play again any time.' : `${doneCount(t)} of ${actsOf(t).length} games done`}</b>${bar(doneCount(t) / actsOf(t).length)}</div>
+  <div class="grid">${actsOf(t).map(a => `<button class="tile wide ${d[a.id] ? 'c2' : ''}" data-a="act" data-act="${a.id}" data-id="${t.id}">
+      <span class="pic">${a.pic}</span><span class="grow"><b>${a.name}</b><small>${a.sub}</small></span>
+      <span class="tick">${d[a.id] ? '✅' : ''}</span></button>`).join('')}</div>`;
+}
+
+function viewCards(){
+  const t = V.t, it = t.items[V.i], last = V.i === t.items.length - 1;
+  const body = it.letter
+    ? `<div class="letter he">${it.he}</div>
+       <div class="en">${it.name}</div>
+       <div>Sound: <span class="tr">${it.sound}</span></div>
+       <div class="example"><span class="pic">${it.word.em}</span>
+         <span><span class="he">${it.word.he}</span><br><span class="tr">${it.word.tr}</span> · ${it.word.en}</span>
+         <button class="speak" style="margin-left:auto" data-a="say" data-t="${it.word.he}" aria-label="Hear the word">🔊</button></div>`
+    : `<div class="pic">${it.em}</div>
+       <div class="big he">${it.he}</div>
+       <div class="tr">${it.tr}</div>
+       <div class="en">${it.en}</div>
+       <button class="speak" data-a="say" data-t="${it.he}" aria-label="Hear the word">🔊</button>`;
+  return `${header(t.name, backOf(t))}
+  ${bar((V.i + 1) / t.items.length)}
+  <div class="card flash">${body}</div>
+  <div class="row">
+    <button class="btn" data-a="prev" ${V.i === 0 ? 'disabled' : ''}>← Back</button>
+    ${last ? `<button class="btn go" data-a="cardsdone">Done ⭐</button>` : `<button class="btn go" data-a="next">Next →</button>`}
+  </div>
+  <p class="soft center">Card ${V.i + 1} of ${t.items.length}. Say each word out loud.</p>`;
+}
+
+/* One engine for quiz, listen, read, the mix and the price game */
+function question(mode, it, pool){
+  const others = pool.filter(x => x !== it && x.en !== it.en);
+  return { mode, it, opts: shuffle([it, ...pick(others, mode === 'quiz' ? 2 : 3)]) };
+}
+function startQ(title, act, t, list){
+  V = { name:'q', title, act, t, list, i:0, score:0, chosen:null, hint:false };
+  if (list[0].mode === 'listen' || list[0].mode === 'price') say(list[0].it.he);
+}
+function viewQ(){
+  const q = V.list[V.i], it = q.it, done = V.chosen !== null, m = q.mode;
+  const reveal = `<div><span class="he" style="font-size:26px;font-weight:700">${it.he}</span> · <span class="tr">${it.tr}</span></div>`;
+  const hint = V.hint || done ? reveal : `<button class="link" data-a="hint">Give me a hint</button>`;
+  let prompt;
+  if (m === 'quiz') prompt = it.letter
+      ? `<h3>Which one is ${it.name}?</h3><div>It sounds like: <span class="tr">${it.sound}</span></div>`
+      : `<div class="pic">${it.em}</div><h3>How do you say "${it.en}"?</h3>`;
+  else if (m === 'listen') prompt = `<h3>Which one do you hear?</h3>
+      <button class="speak" data-a="say" data-t="${it.he}" aria-label="Hear the word again">🔊</button>${hint}`;
+  else if (m === 'read') prompt = `<h3>What does this sign say?</h3><div class="sign he">${strip(it.he)}</div>${hint}`;
+  else prompt = `<h3>The seller says a price. Which number is it?</h3><div class="big he">${it.he}</div>
+      <button class="speak" data-a="say" data-t="${it.he}" aria-label="Hear the price again">🔊</button>
+      ${V.hint || done ? `<div class="tr">${it.tr}</div>` : `<button class="link" data-a="hint">Give me a hint</button>`}`;
+  const opts = q.opts.map((o, k) => {
+    const cls = !done ? '' : o === it ? 'right' : k === V.chosen ? 'wrong' : '';
+    const face = m === 'quiz' ? `<span class="he">${o.he}</span>${o.letter ? '' : `<small class="tr">${o.tr}</small>`}`
+               : m === 'price' ? `<span class="pic">${o.em}</span>`
+               : `<span class="pic">${o.em}</span><small>${o.en}</small>`;
+    return `<button class="choice ${cls}" data-a="answer" data-k="${k}">${face}</button>`;
+  }).join('');
+  const ok = done && q.opts[V.chosen] === it;
+  const answer = m === 'quiz' ? (it.letter ? it.he : it.tr) : m === 'price' ? it.en : it.en;
+  return `${header(V.title, backOf(V.t))}
+  ${bar(V.i / V.list.length)}
+  <div class="card prompt">${prompt}</div>
+  <div class="choices ${m === 'quiz' ? '' : 'two'} ${done ? 'locked' : ''}">${opts}</div>
+  <div class="feedback ${ok ? 'ok' : 'no'}">${!done ? '' : ok ? 'Yes! ⭐' : `It was "${answer}".`}</div>
+  ${done ? `<button class="btn go" data-a="qnext">${V.i === V.list.length - 1 ? 'Finish' : 'Next →'}</button>` : ''}`;
+}
+
+function startMemory(t){
+  const words = pick(t.items.map(gw), Math.min(6, t.items.length));
+  const cards = shuffle(words.flatMap((w, k) => [{ k, w, side:'he' }, { k, w, side:'em' }]));
+  V = { name:'memory', t, cards, total: words.length, open:[], found:[], tries:0, busy:false };
+}
+function viewMemory(){
+  const cards = V.cards.map((c, n) => {
+    const found = V.found.includes(c.k), open = found || V.open.includes(n);
+    const face = !open ? `<span class="q">?</span>`
+      : c.side === 'em' ? `${c.w.em}<small class="en">${c.w.en}</small>` : `<span class="he">${c.w.he}</span><small>${c.w.tr}</small>`;
+    return `<button class="mcard ${found ? 'done' : open ? 'open' : ''}" data-a="flip" data-n="${n}" aria-label="${open ? c.w.en : 'Hidden card'}">${face}</button>`;
+  }).join('');
+  return `${header('Memory pairs', backOf(V.t))}
+  <p>Find each Hebrew word and its picture. Pairs found: <b>${V.found.length} of ${V.total}</b></p>
+  <div class="mem">${cards}</div>`;
+}
+
+function startSpell(t){ V = { name:'spell', t, list: pick(spellable(t), 6), i:0 }; setSpell(); }
+function setSpell(){
+  const target = strip(V.list[V.i].he).split('');
+  let tiles; let tries = 0;
+  do { tiles = shuffle(target.map(ch => ({ ch, used:false }))); } while (tries++ < 8 && tiles.every((x, k) => x.ch === target[k]));
+  Object.assign(V, { target, tiles, filled:0, bad:-1, solved:false });
+}
+function viewSpell(){
+  const w = V.list[V.i];
+  const slots = V.target.map((ch, k) => `<div class="lslot ${k === V.filled ? 'next' : ''}">${k < V.filled ? ch : ''}</div>`).join('');
+  const tiles = V.tiles.map((x, n) => `<button class="ltile ${x.used ? 'used' : ''} ${n === V.bad ? 'bad' : ''}" data-a="letter" data-n="${n}" ${x.used ? 'tabindex="-1" aria-hidden="true"' : ''}>${x.ch}</button>`).join('');
+  return `${header('Spell it', backOf(V.t))}
+  ${bar(V.i / V.list.length)}
+  <div class="card prompt"><div class="pic">${w.em}</div><h3>${w.en}</h3><div class="tr">${w.tr}</div>
+    <button class="speak" data-a="say" data-t="${w.he}" aria-label="Hear the word">🔊</button></div>
+  <div class="arrow">The first letter goes here on the right ←</div>
+  <div class="lane" style="justify-content:center;flex-wrap:nowrap;gap:6px">${slots}</div>
+  ${V.solved ? `<div class="note center"><b>Yes! ⭐</b> With its dots: <span class="he" style="font-size:26px;font-weight:700">${w.he}</span></div>
+      <button class="btn go" data-a="spellnext">${V.i === V.list.length - 1 ? 'Finish' : 'Next word →'}</button>`
+    : `<div class="tray">${tiles}</div><div class="feedback no">${V.bad > -1 ? 'Not that one. Try another letter.' : ''}</div>`}`;
+}
+
+function viewSets(){
+  return `${header('Build a sentence')}
+  <p>Put the words in the right order. Each set has six sentences and a grammar tip for each.</p>
+  <div class="grid">${SETS.map((s, i) => `<button class="tile wide ${S.sets[i] ? 'c2' : ''}" data-a="build" data-set="${i}">
+    <span class="pic">${s.pic}</span><span class="grow"><b>${s.name}</b><small>6 sentences</small></span><span class="tick">${S.sets[i] ? '✅' : ''}</span></button>`).join('')}</div>`;
+}
+function startBuild(set, i){
+  const s = SETS[set].list[i], n = s.words.length;
+  let tray; do { tray = shuffle([...Array(n).keys()]); } while (tray.every((w, k) => w === k));
+  V = { name:'build', set, i, s, tray, slots: Array(n).fill(null), state:'' };
+}
+const wordChip = (s, w) => `<div class="word" data-w="${w}" role="button" tabindex="0"><span class="he">${s.words[w][0]}</span><small>${s.words[w][1]}</small></div>`;
+function viewBuild(){
+  const s = V.s, list = SETS[V.set].list, full = V.slots.every(x => x !== null), ok = V.state === 'ok';
+  const slots = V.slots.map((w, k) => `<div class="slot ${k === 0 ? 'first' : ''}" data-slot="${k}">${w === null ? (k === 0 ? 'start' : k + 1) : wordChip(s, w)}</div>`).join('');
+  const tray = V.tray.filter(w => !V.slots.includes(w)).map(w => wordChip(s, w)).join('');
+  return `${header(SETS[V.set].name, { a:'sets' })}
+  ${bar(V.i / list.length)}
+  <div class="card"><p class="soft" style="font-weight:800">Say it in Hebrew:</p><h3>${s.en}</h3></div>
+  <div class="arrow">Hebrew starts here on the right and goes left ←</div>
+  <div class="lane ${V.state === 'no' ? 'shake' : ''}">${slots}</div>
+  <div class="tray">${tray || '<span class="soft" style="direction:ltr;align-self:center;font-weight:800">All words placed</span>'}</div>
+  ${ok ? `<div class="note"><b>Yes! ⭐⭐</b> ${s.tip}</div>
+          <button class="btn go" data-a="buildnext">${V.i === list.length - 1 ? 'Finish' : 'Next sentence →'}</button>`
+       : `<div class="feedback no">${V.state === 'no' ? 'Not yet. Try swapping the words.' : ''}</div>
+          <button class="btn go" data-a="check" ${full ? '' : 'disabled'}>Check</button>
+          <p class="soft center">Drag a word to a box, or just tap it.</p>`}`;
+}
+
+function viewStories(){
+  return `${header('Story time')}
+  <p>Read with Gali. Tap any word to hear it and see what it means.</p>
+  <div class="grid">${STORIES.map((s, i) => `<button class="tile wide ${S.stories[i] ? 'c2' : ''}" data-a="story" data-n="${i}">
+    <span class="pic">${s.pic}</span><span class="grow"><b>${s.name}</b><small>${s.pages.length} pages</small></span><span class="tick">${S.stories[i] ? '✅' : ''}</span></button>`).join('')}</div>`;
+}
+function viewStory(){
+  const st = STORIES[V.n], p = st.pages[V.i], last = V.i === st.pages.length - 1, g = V.g;
+  const line = p.w.map((w, k) => `<button class="sw ${g === k ? 'on' : ''}" data-a="gloss" data-k="${k}">${w[0]}</button>`).join('');
+  return `${header(st.name, { a:'stories' })}
+  ${bar((V.i + 1) / st.pages.length)}
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="scene ${p.night ? 'night' : ''}">${p.scene}</div>
+    <div class="line">${line}</div>
+    <div class="gloss">${g === null ? '<span class="soft">Tap a word to hear it.</span>'
+      : `<span class="tr" style="font-size:20px">${p.w[g][1]}</span><br><b>${p.w[g][2]}</b>`}</div>
+    <p class="center" style="font-weight:800">${p.en}</p>
+    <button class="btn blue" data-a="say" data-t="${p.w.map(w => w[0]).join(' ')}">🔊 Read it to me</button>
+  </div>
+  <div class="row">
+    <button class="btn" data-a="storyprev" ${V.i === 0 ? 'disabled' : ''}>← Back</button>
+    <button class="btn go" data-a="storynext">${last ? 'The end ⭐' : 'Next →'}</button>
+  </div>`;
+}
+
+function finish(o){ V = Object.assign({ name:'finish' }, o); }
+function viewFinish(){
+  return `${header(V.title, V.back)}
+  <div class="card finish">
+    <div class="burst">${V.earned > 0 ? '🎉' : '💪'}</div>
+    <h1>${V.headline}</h1>
+    ${V.stamp ? `<div class="bigstamp">NEW PASSPORT STAMP</div>` : ''}
+    <div class="he" style="font-size:32px;font-weight:700">כָּל הַכָּבוֹד!</div>
+    <p><span class="tr">kol hakavod</span> means well done.</p>
+    <p style="font-size:20px;font-weight:800">You earned ${'⭐'.repeat(Math.min(V.earned, 12)) || 'no stars this time'}</p>
+  </div>
+  <div class="row"><button class="btn" ${attrs(V.again)}>Play again</button><button class="btn go" ${attrs(V.back)}>${V.back.a === 'home' ? 'Home' : 'Keep going →'}</button></div>`;
+}
+
+const VIEWS = { home:viewHome, stop:viewStop, cards:viewCards, q:viewQ, memory:viewMemory, spell:viewSpell, sets:viewSets, build:viewBuild, stories:viewStories, story:viewStory, finish:viewFinish };
+function render(keepScroll){
+  app.innerHTML = VIEWS[V.name]();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+
+/* ================= Actions ================= */
+const ACT = {
+  home(){ try{ speechSynthesis.cancel(); }catch(e){} V = { name:'home' }; },
+  say(d){ say(d.t); return false; },
+  stop(d){ V = { name:'stop', t: topic(d.id) }; },
+  act(d){
+    const t = topic(d.id), name = ACTIVITIES.find(a => a.id === d.act).name;
+    if (d.act === 'cards') V = { name:'cards', t, i:0 };
+    else if (d.act === 'memory') startMemory(t);
+    else if (d.act === 'spell') startSpell(t);
+    else {
+      const pool = d.act === 'quiz' ? t.items : t.items.map(gw);
+      startQ(name, d.act, t, pick(pool, Math.min(6, pool.length)).map(it => question(d.act, it, pool)));
+    }
+  },
+  next(){ V.i++; }, prev(){ V.i--; },
+  cardsdone(){
+    const first = !(S.done[V.t.id] || {}).cards, stamp = markDone(V.t, 'cards');
+    if (first) addStars(2);
+    if (stamp) finish({ title:V.t.name, headline:'All the cards learned', earned:2, stamp, again:{ a:'act', act:'cards', id:V.t.id }, back: backOf(V.t) });
+    else V = { name:'stop', t:V.t };
+  },
+  mix(){
+    const seen = TOPICS.filter(t => (S.done[t.id] || {}).cards);
+    const pool = (seen.length >= 2 ? seen : TOPICS.slice(0, 3)).flatMap(t => t.items.map(gw));
+    const modes = ['quiz', 'listen', 'read'];
+    startQ("Gali's mix", 'mix', null, pick(pool, 10).map((it, k) => question(modes[k % 3], it, pool)));
+  },
+  price(){
+    const list = [];
+    while (list.length < 8){
+      const n = 1 + Math.floor(Math.random() * 100);
+      if (list.some(q => q.it.n === n)) continue;
+      const near = shuffle([n + 1, n - 1, n + 10, n - 10, (n % 10) * 10 + Math.floor(n / 10), n + 2]).filter((x, k, a) => x >= 1 && x <= 100 && x !== n && a.indexOf(x) === k).slice(0, 3);
+      const it = numberWord(n);
+      list.push({ mode:'price', it, opts: shuffle([it, ...near.map(numberWord)]) });
+    }
+    startQ('Shuk prices', 'price', null, list);
+  },
+  answer(d){
+    if (V.chosen !== null) return false;
+    const q = V.list[V.i]; V.chosen = +d.k;
+    if (q.opts[V.chosen] === q.it){ V.score++; addStars(1); }
+    if (q.mode !== 'listen') say(gw(q.it).he);
+    return 'keep';
+  },
+  hint(){ V.hint = true; return 'keep'; },
+  qnext(){
+    if (V.i < V.list.length - 1){
+      V.i++; V.chosen = null; V.hint = false;
+      const q = V.list[V.i]; if (q.mode === 'listen' || q.mode === 'price') say(q.it.he);
+      return;
+    }
+    const stamp = V.t ? markDone(V.t, V.act) : false;
+    finish({ title:V.title, headline:`${V.score} out of ${V.list.length} right`, earned:V.score, stamp,
+             again: V.t ? { a:'act', act:V.act, id:V.t.id } : { a:V.act }, back: backOf(V.t) });
+  },
+  flip(d){
+    const n = +d.n, c = V.cards[n];
+    if (V.busy || V.open.includes(n) || V.found.includes(c.k)) return false;
+    V.open.push(n);
+    if (c.side === 'he') say(c.w.he);
+    if (V.open.length === 2){
+      V.tries++;
+      const [a, b] = V.open.map(x => V.cards[x]);
+      if (a.k === b.k){
+        V.found.push(a.k); V.open = []; addStars(1);
+        if (V.found.length === V.total){
+          const game = V;
+          setTimeout(() => { if (V === game){
+            const stamp = markDone(game.t, 'memory');
+            finish({ title:'Memory pairs', headline:`All ${game.total} pairs in ${game.tries} tries`, earned:game.total, stamp, again:{ a:'act', act:'memory', id:game.t.id }, back: backOf(game.t) });
+            render();
+          } }, 900);
+        }
+      } else {
+        const game = V; V.busy = true;
+        setTimeout(() => { if (V === game){ V.open = []; V.busy = false; render(true); } }, 1100);
+      }
+    }
+    return 'keep';
+  },
+  letter(d){
+    const x = V.tiles[+d.n];
+    if (V.solved || x.used) return false;
+    if (x.ch === V.target[V.filled]){
+      x.used = true; V.filled++; V.bad = -1;
+      if (V.filled === V.target.length){ V.solved = true; addStars(1); say(V.list[V.i].he); }
+    } else V.bad = +d.n;
+    return 'keep';
+  },
+  spellnext(){
+    if (V.i < V.list.length - 1){ V.i++; setSpell(); return; }
+    const stamp = markDone(V.t, 'spell');
+    finish({ title:'Spell it', headline:`${V.list.length} words spelled`, earned:V.list.length, stamp, again:{ a:'act', act:'spell', id:V.t.id }, back: backOf(V.t) });
+  },
+  sets(){ V = { name:'sets' }; },
+  build(d){ startBuild(+d.set, 0); },
+  check(){
+    if (V.slots.every((w, k) => w === k)){ V.state = 'ok'; addStars(2); say(V.s.words.map(w => w[0]).join(' ')); }
+    else V.state = 'no';
+    return 'keep';
+  },
+  buildnext(){
+    const list = SETS[V.set].list;
+    if (V.i < list.length - 1){ startBuild(V.set, V.i + 1); return; }
+    S.sets[V.set] = 1; save();
+    finish({ title:SETS[V.set].name, headline:'You built every sentence', earned:list.length * 2, again:{ a:'build', set:V.set }, back:{ a:'sets' } });
+  },
+  stories(){ try{ speechSynthesis.cancel(); }catch(e){} V = { name:'stories' }; },
+  story(d){ V = { name:'story', n:+d.n, i:0, g:null }; },
+  gloss(d){ V.g = +d.k; say(STORIES[V.n].pages[V.i].w[V.g][0]); return 'keep'; },
+  storyprev(){ V.i--; V.g = null; },
+  storynext(){
+    const st = STORIES[V.n];
+    if (V.i < st.pages.length - 1){ V.i++; V.g = null; return; }
+    const first = !S.stories[V.n]; S.stories[V.n] = 1; save(); if (first) addStars(3);
+    finish({ title:st.name, headline:'You read a whole story in Hebrew', earned:first ? 3 : 0, again:{ a:'story', n:V.n }, back:{ a:'stories' } });
+  },
+};
+
+/* sentence builder: tap or drag a word */
+function place(w, slot){
+  if (V.state === 'ok') return;
+  V.slots = V.slots.map(x => x === w ? null : x);
+  if (slot !== null) V.slots[slot] = w;
+  V.state = '';
+}
+let drag = null, lastDrag = 0;
+app.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.word');
+  if (!el || V.name !== 'build' || V.state === 'ok') return;
+  drag = { el, w:+el.dataset.w, x:e.clientX, y:e.clientY, ghost:null };
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.ghost){
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    const r = drag.el.getBoundingClientRect();
+    drag.ghost = drag.el.cloneNode(true);
+    drag.ghost.classList.add('ghost');
+    drag.ghost.style.width = r.width + 'px'; drag.ghost.style.height = r.height + 'px';
+    drag.ghost.style.background = 'var(--sun)';
+    document.body.appendChild(drag.ghost);
+    drag.el.classList.add('lifted');
+  }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+});
+function endDrag(e, cancelled){
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.ghost) return;
+  d.ghost.remove(); lastDrag = Date.now();
+  if (!cancelled){
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const slot = under && under.closest('[data-slot]');
+    if (slot) place(d.w, +slot.dataset.slot);
+    else if (under && under.closest('.tray')) place(d.w, null);
+  }
+  render(true);
+}
+addEventListener('pointerup', e => endDrag(e, false));
+addEventListener('pointercancel', e => endDrag(e, true));
+
+function tapWord(el){
+  const w = +el.dataset.w;
+  if (el.closest('[data-slot]')) place(w, null);
+  else { const free = V.slots.indexOf(null); if (free > -1) place(w, free); }
+  render(true);
+}
+app.addEventListener('click', e => {
+  if (Date.now() - lastDrag < 350) return;
+  const word = e.target.closest('.word');
+  if (word && V.name === 'build'){ tapWord(word); return; }
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const r = ACT[el.dataset.a](el.dataset);
+  if (r !== false) render(r === 'keep');
+});
+app.addEventListener('keydown', e => {
+  const word = e.target.closest && e.target.closest('.word');
+  if (word && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); tapWord(word); }
+});
+
+/* ================= Boot ================= */
+function start(data){ load(data); render(); }
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+/* Offline copy: only where the page is served from its own web address with sw.js beside it */
+try{
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)){
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+      offlineReady = true; if (V.name === 'home') render(true);
+    }).catch(() => {});
+  }
+}catch(e){}
+</script>
+</body>
+</html>
